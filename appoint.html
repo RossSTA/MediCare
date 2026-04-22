@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Book Appointment - MediCare</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      background: linear-gradient(to bottom right, #ffcccc, #ff9999);
+      font-family: Arial, sans-serif;
+    }
+    h1 { font-size: 2em; color: #2c3e50; margin-bottom: 0.8em; }
+    form {
+      background: rgba(255,255,255,0.9);
+      padding: 2em;
+      border-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      width: 320px;
+    }
+    select, input[type="date"], input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      margin: 0.6em 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1em;
+    }
+    .submit-btn {
+      margin-top: 1em;
+      padding: 12px;
+      font-size: 1.1em;
+      color: white;
+      background: #e74c3c;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .submit-btn:hover { background: #c0392b; }
+  </style>
+</head>
+<body>
+  <h1>Book an Appointment</h1>
+  <form method="POST" action="/appoint">
+    <select name="doctor_name" required>
+      <option value="">-- Select Doctor --</option>
+      {% for doctor in doctors %}
+      <option value="{{ doctor[0] }}">{{ doctor[0] }}</option>
+      {% endfor %}
+    </select>
+    <input type="date" name="date" required>
+    <input type="text" name="reason" placeholder="Reason for visit" required>
+    <button type="submit" class="submit-btn">Book Appointment</button>
+  </form>
+</body>
+</html>

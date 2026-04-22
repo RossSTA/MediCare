@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediCare Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(to bottom right, #ffcccc, #ff9999);
+      font-family: Arial, sans-serif;
+    }
+
+    h1 {
+      font-size: 1.8em;
+      font-weight: bold;
+      color: #2c3e50;
+      text-align: center;
+      margin: 1.2em 0;
+      letter-spacing: 1px;
+    }
+
+    .search-box {
+      width: 60%;
+      max-width: 600px;
+      padding: 12px;
+      font-size: 1.1em;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-bottom: 2em;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5em;
+      width: 90%;
+      padding: 1em;
+    }
+
+    .doctor-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      padding: 1em;
+      text-align: center;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .doctor-card:hover {
+      transform: scale(1.05);
+    }
+
+    .doctor-img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 0.8em;
+    }
+
+    .doctor-name {
+      font-weight: bold;
+      font-size: 1.1em;
+      color: #333;
+      margin-bottom: 0.3em;
+    }
+
+    .doctor-specialty {
+      font-size: 0.95em;
+      color: #555;
+    }
+    .user-table {
+      width: 90%;
+      border-collapse: collapse;
+      margin: 2em 0;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+    .user-table th, .user-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #eee;
+      text-align: center;
+    }
+    .user-table th {
+      background: #e74c3c;
+      color: white;
+    }
+    .btn-edit, .btn-delete, .btn-save, .btn-add {
+      padding: 6px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9em;
+    }
+    .btn-edit  { background: #3498db; color: white; }
+    .btn-delete{ background: #e74c3c; color: white; }
+    .btn-save  { background: #2ecc71; color: white; }
+    .btn-add   { background: #2ecc71; color: white; margin: 1em 0; padding: 10px 20px; font-size: 1em; }
+    .add-form {
+      width: 90%;
+      background: white;
+      padding: 1.2em 2em;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      display: flex;
+      gap: 1em;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 1em;
+    }
+    .add-form input, .add-form select {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95em;
+      flex: 1;
+      min-width: 130px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Book a Doctor's Appointment in Just 10 Minutes with MediCare</h1>
+  <input type="text" class="search-box" placeholder="Search for doctors">
+  <button onclick="window.location.href='/appoint'" style="margin:0.5em;padding:10px 20px;background:#e74c3c;color:white;border:none;border-radius:8px;cursor:pointer;font-size:1em;">Book Appointment</button>
+<button onclick="window.location.href='/my_appointments'" style="margin:0.5em;padding:10px 20px;background:#3498db;color:white;border:none;border-radius:8px;cursor:pointer;font-size:1em;">My Appointments</button>
+
+  <div class="grid">
+    <!-- Example doctor tiles -->
+    <div class="doctor-card">
+      <div class="doctor-name">Dr. Ayesha Rahman</div>
+      <div class="doctor-specialty">Cardiologist</div>
+    </div>
+
+    <div class="doctor-card">
+      <div class="doctor-name">Dr. Imran Hossain</div>
+      <div class="doctor-specialty">Dermatologist</div>
+    </div>
+
+    <div class="doctor-card">
+      <div class="doctor-name">Dr. Nusrat Jahan</div>
+      <div class="doctor-specialty">Pediatrician</div>
+    </div>
+  </div>
+  {% for doctor in doctors %}
+  <div class="doctor-card" onclick="window.location.href='/doctor/{{ doctor.id }}'">
+    <img src="{{ url_for('static', filename=doctor.image) }}" alt="{{ doctor.name }}" class="doctor-img">
+    <div class="doctor-name">{{ doctor.name }}</div>
+    <div class="doctor-specialty">{{ doctor.specialty }}</div>
+  </div>
+  {% endfor %}
+</div>
+<!-- Add User Form -->
+  <form class="add-form" method="POST" action="/add_user">
+    <strong>Add User:</strong>
+    <input type="text"     name="name"     placeholder="Full Name"  required>
+    <input type="email"    name="email"    placeholder="Email"      required>
+    <input type="password" name="password" placeholder="Password"   required>
+    <select name="role">
+      <option value="patient">Patient</option>
+      <option value="doctor">Doctor</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button type="submit" class="btn-add">+ Add</button>
+  </form>
+
+  <!-- Users Table -->
+  <table class="user-table">
+    <tr>
+      <th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Edit</th><th>Delete</th>
+    </tr>
+    {% for user in users %}
+    <tr id="row-{{ user[0] }}">
+      <td>{{ user[0] }}</td>
+
+      <form method="POST" action="/edit_user/{{ user[0] }}" style="display:contents">
+        <td><input type="text"  name="name"  value="{{ user[1] }}" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px"></td>
+        <td><input type="email" name="email" value="{{ user[2] }}" style="width:100%;padding:4px;border:1px solid #ccc;border-radius:4px"></td>
+        <td>
+          <select name="role" style="padding:4px;border:1px solid #ccc;border-radius:4px">
+            <option value="patient" {% if user[3]=='patient' %}selected{% endif %}>Patient</option>
+            <option value="doctor"  {% if user[3]=='doctor'  %}selected{% endif %}>Doctor</option>
+            <option value="admin"   {% if user[3]=='admin'   %}selected{% endif %}>Admin</option>
+          </select>
+        </td>
+        <td><button type="submit" class="btn-save">Save</button></td>
+      </form>
+
+      <td><a href="/delete_user/{{ user[0] }}" onclick="return confirm('Delete this user?')"><button class="btn-delete">Delete</button></a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

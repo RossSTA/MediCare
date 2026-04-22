@@ -77,6 +77,70 @@ def dashboard():
     # Pass the list of users to the template
     return render_template('dashboard.html', users=users)
 
+@app.route('/add_user', methods=['POST'])
+def add_user():
+    name = request.form['name']
+    email = request.form['email']
+    password = request.form['password']
+    role = request.form['role']
+    db = mysql.connection.cursor()
+    db.execute('INSERT INTO USER(name,email,password,role) VALUES (%s,%s,%s,%s)', (name, email, password, role))
+    mysql.connection.commit()
+    db.close()
+    return redirect(url_for('dashboard'))
+
+
+@app.route('/edit_user/<int:user_id>', methods=['POST'])
+def edit_user(user_id):
+    name = request.form['name']
+    email = request.form['email']
+    role = request.form['role']
+    db = mysql.connection.cursor()
+    db.execute('UPDATE USER SET name=%s, email=%s, role=%s WHERE user_id=%s', (name, email, role, user_id))
+    mysql.connection.commit()
+    db.close()
+    return redirect(url_for('dashboard'))
+
+
+@app.route('/delete_user/<int:user_id>')
+def delete_user(user_id):
+    db = mysql.connection.cursor()
+    db.execute('DELETE FROM USER WHERE user_id=%s', (user_id,))
+    mysql.connection.commit()
+    db.close()
+    return redirect(url_for('dashboard')) 
+
+@app.route('/appoint', methods=['GET', 'POST'])
+def appoint():
+    db = mysql.connection.cursor()
+    db.execute("SELECT name FROM USER WHERE role='doctor'")
+    doctors = db.fetchall()
+    db.close()
+
+    if request.method == 'POST':
+        patient_name = session['username']
+        doctor_name = request.form['doctor_name']
+        date = request.form['date']
+        reason = request.form['reason']
+        db = mysql.connection.cursor()
+        db.execute('INSERT INTO APPOINTMENT(patient_name, doctor_name, date, reason) VALUES (%s,%s,%s,%s)',
+                   (patient_name, doctor_name, date, reason))
+        mysql.connection.commit()
+        db.close()
+        return redirect(url_for('my_appointments'))
+
+    return render_template('appoint.html', doctors=doctors)
+
+
+@app.route('/my_appointments')
+def my_appointments():
+    patient_name = session['username']
+    db = mysql.connection.cursor()
+    db.execute("SELECT doctor_name, date, reason FROM APPOINTMENT WHERE patient_name=%s", (patient_name,))
+    appointments = db.fetchall()
+    db.close()
+    return render_template('my_appointments.html', appointments=appointments)
+
 
 
 if __name__ == "__main__":
